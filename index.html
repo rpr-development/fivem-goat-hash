@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FiveM Hash Generator</title>
+  <meta name="description" content="Generate FiveM RegisterKeyMapping hashes and ready-to-use snippets for instructional buttons." />
+  <style>
+    :root{
+      --bg:#0b0d10;--panel:#12161b;--muted:#7b8794;--fg:#e8ecf1;--acc:#67b7ff;--acc-2:#8affc1;--border:#1e2430;--red:#ff6b6b
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,#0b0d10,#0b0d10 40%,#0e1116);color:var(--fg);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif}
+    .wrap{max-width:920px;margin:48px auto;padding:0 20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+    h1{font-size:28px;margin:0;letter-spacing:.2px}
+    .badge{font-size:12px;color:var(--muted);border:1px solid var(--border);padding:6px 10px;border-radius:999px}
+    .card{background:radial-gradient(1200px 600px at -10% -10%,rgba(103,183,255,.08),transparent),radial-gradient(1200px 600px at 120% -10%,rgba(138,255,193,.06),transparent),var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px}
+    .grid{display:grid;gap:16px}
+    .grid.cols-2{grid-template-columns:1.2fr .8fr}
+    @media(max-width:880px){.grid.cols-2{grid-template-columns:1fr}}
+    label{display:block;font-size:13px;color:var(--muted);margin:6px 0}
+    input[type=text]{width:100%;padding:14px 14px;border-radius:12px;border:1px solid var(--border);background:#0e1217;color:var(--fg);outline:none}
+    input[type=text]::placeholder{color:#516074}
+    .row{display:flex;gap:10px;align-items:center}
+    .hint{color:var(--muted);font-size:12px}
+    .out{display:grid;gap:10px}
+    .out .k{font-size:12px;color:var(--muted)}
+    .code{position:relative;background:#0a0d12;border:1px solid var(--border);border-radius:12px;padding:12px 40px 12px 12px;font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,Menlo,monospace;overflow:auto}
+    .copy{position:absolute;right:8px;top:8px;border:1px solid var(--border);background:#0f141b;color:var(--fg);border-radius:10px;padding:6px 10px;cursor:pointer}
+    .copy:active{transform:translateY(1px)}
+    .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:12px}
+    .ok{color:var(--acc)}
+    .warn{color:var(--red)}
+    footer{margin:26px 0 40px;color:var(--muted);font-size:12px}
+    .sep{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);margin:12px 0}
+    .small{font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>FiveM Hash Generator</h1>
+      <span class="badge">RegisterKeyMapping → instructional button helpers</span>
+    </header>
+
+    <div class="grid cols-2">
+      <section class="card">
+        <label for="cmd">Command string (exactly what you pass to <code>RegisterKeyMapping</code>)</label>
+        <input id="cmd" type="text" placeholder="e.g. +handsup or inventory" autocomplete="off" spellcheck="false" />
+        <div class="row small">
+          <span class="pill ok">Live • JOaat hashing (lowercased)</span>
+          <span id="status" class="pill">Waiting for input…</span>
+        </div>
+        <div class="sep"></div>
+        <div class="out">
+          <div>
+            <div class="k">JOAAT (hex)</div>
+            <div class="code"><button class="copy" data-copy="hex">Copy</button><code id="hex">—</code></div>
+          </div>
+          <div>
+            <div class="k">JOAAT (unsigned int)</div>
+            <div class="code"><button class="copy" data-copy="uint">Copy</button><code id="uint">—</code></div>
+          </div>
+          <div>
+            <div class="k">Instructional text token</div>
+            <div class="code"><button class="copy" data-copy="token">Copy</button><code id="token">—</code></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="out">
+          <div>
+            <div class="k">Lua snippet — show the bound key</div>
+            <div class="code"><button class="copy" data-copy="lua">Copy</button><pre id="lua" style="margin:0;white-space:pre-wrap"></pre></div>
+          </div>
+          <div>
+            <div class="k">JS snippet — show the bound key</div>
+            <div class="code"><button class="copy" data-copy="js">Copy</button><pre id="js" style="margin:0;white-space:pre-wrap"></pre></div>
+          </div>
+          <div>
+            <div class="k">C# snippet — show the bound key</div>
+            <div class="code"><button class="copy" data-copy="cs">Copy</button><pre id="cs" style="margin:0;white-space:pre-wrap"></pre></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="hint" style="margin-top:16px">Tip: For custom <code>RegisterKeyMapping</code> commands, pass <code>GetHashKey(command) | 0x80000000</code> (or a backticked literal <code>`command` | 0x80000000</code>) to <code>GetControlInstructionalButton</code>. This makes FiveM resolve the user’s current binding correctly. </p>
+
+    <footer>
+      <div>Based on the documented pattern in the Cfx.re community: use <code>GetControlInstructionalButton(2, GetHashKey("yourCommand") | 0x80000000, true)</code> (or backtick hash literal) to render the proper key label. JOAAT algorithm is the Jenkins one-at-a-time hash, applied to a lowercased string.</div>
+    </footer>
+  </div>
+
+  <script>
+    // --- JOAAT (Jenkins One-At-A-Time) hash used by GTA/FiveM ---
+    function joaat(str){
+      let hash = 0;
+      const s = (str||'').toLowerCase();
+      for(let i=0;i<s.length;i++){
+        hash += s.charCodeAt(i);
+        hash += (hash << 10) >>> 0;
+        hash ^= (hash >>> 6);
+        hash >>>= 0;
+      }
+      hash += (hash << 3) >>> 0;
+      hash ^= (hash >>> 11);
+      hash += (hash << 15) >>> 0;
+      return hash >>> 0; // unsigned
+    }
+
+    const el = (id)=>document.getElementById(id);
+    const cmd = el('cmd');
+    const hex = el('hex');
+    const u32 = el('uint');
+    const token = el('token');
+    const lua = el('lua');
+    const js = el('js');
+    const cs = el('cs');
+    const status = el('status');
+
+    function format(cmdStr){
+      if(!cmdStr){
+        hex.textContent = u32.textContent = token.textContent = '—';
+        lua.textContent = js.textContent = cs.textContent = '';
+        status.textContent = 'Waiting for input…';
+        status.className = 'pill';
+        return;
+      }
+      const h = joaat(cmdStr);
+      const hHex = h.toString(16).toUpperCase().padStart(8,'0');
+      hex.textContent = '0x' + hHex;
+      u32.textContent = String(h);
+      token.textContent = `~INPUT_${hHex}~`;
+
+      const literal = '`' + cmdStr + '`';
+      const luaSnippet = [
+        `local button = GetControlInstructionalButton(2, ${literal} | 0x80000000, true)`,
+        `BeginTextCommandThefeedPost('STRING')`,
+        `AddTextComponentSubstringPlayerName(('Druk op %s om te openen'):format(button))`,
+        `EndTextCommandThefeedPostTicker(false, false)`
+      ].join('\n');
+
+      const jsSnippet = [
+        `const btn = GetControlInstructionalButton(2, ${literal} | 0x80000000, true);`,
+        `emit('chat:addMessage', { args: [\`Druk op ${'${btn}'} om te openen\`] });`
+      ].join('\n');
+
+      const csSnippet = [
+        `var btn = API.GetControlInstructionalButton(2, ${h.toString()} | 0x80000000, true);`,
+        `API.SendChatMessage($"Druk op {btn} om te openen");`
+      ].join('\n');
+
+      lua.textContent = luaSnippet;
+      js.textContent = jsSnippet;
+      cs.textContent = csSnippet;
+      status.textContent = 'OK';
+      status.className = 'pill ok';
+    }
+
+    cmd.addEventListener('input', (e)=> format(e.target.value.trim()));
+
+    document.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.copy');
+      if(!btn) return;
+      const kind = btn.getAttribute('data-copy');
+      const map = {hex, uint:u32, token, lua, js, cs};
+      const src = map[kind];
+      const text = src ? src.textContent : '';
+      if(!text) return;
+      navigator.clipboard.writeText(text).then(()=>{
+        const old = btn.textContent; btn.textContent='Copied';
+        setTimeout(()=>btn.textContent=old, 800);
+      }).catch(()=>{
+        const old = btn.textContent; btn.textContent='Copy failed';
+        btn.style.color='var(--red)';
+        setTimeout(()=>{btn.textContent=old; btn.style.color='';}, 1000);
+      });
+    });
+
+    // Prefill if there is a hash in the URL (?cmd=...)
+    const params = new URLSearchParams(location.search);
+    if(params.has('cmd')){
+      cmd.value = params.get('cmd');
+      format(cmd.value.trim());
+    }
+  </script>
+</body>
+</html>
