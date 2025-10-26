@@ -140,18 +140,18 @@
       const luaSnippet = [
         `local button = GetControlInstructionalButton(2, ${literal} | 0x80000000, true)`,
         `BeginTextCommandThefeedPost('STRING')`,
-        `AddTextComponentSubstringPlayerName(('Druk op %s om te openen'):format(button))`,
+        `AddTextComponentSubstringPlayerName(('Press %s to open'):format(button))`,
         `EndTextCommandThefeedPostTicker(false, false)`
       ].join('\n');
 
       const jsSnippet = [
         `const btn = GetControlInstructionalButton(2, ${literal} | 0x80000000, true);`,
-        `emit('chat:addMessage', { args: [\`Druk op ${'${btn}'} om te openen\`] });`
+        `emit('chat:addMessage', { args: [\`Press ${'${btn}'} to open\`] });`
       ].join('\n');
 
       const csSnippet = [
         `var btn = API.GetControlInstructionalButton(2, ${h.toString()} | 0x80000000, true);`,
-        `API.SendChatMessage($"Druk op {btn} om te openen");`
+        `API.SendChatMessage($"Press {btn} to open");`
       ].join('\n');
 
       lua.textContent = luaSnippet;
